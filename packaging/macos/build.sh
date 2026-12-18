@@ -8,6 +8,7 @@ contents="$stage/root/Applications/PetsKTV.app/Contents"
 app="$contents/Resources"
 mkdir -p "$app/payload/web" "$contents/MacOS"
 cp packaging/macos/start.sh "$app/"
+packaging/macos/runtime.sh "$app/runtime" "$stage"
 xcrun swiftc -target arm64-apple-macosx13.0 packaging/macos/Launcher.swift -o "$contents/MacOS/PetsKTV"
 cat > "$contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
