@@ -1,0 +1,92 @@
+name: Build and release installers
+on:
+  push:
+    tags: ['v[0-9]*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      number: ${{ steps.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' pyproject.toml)
+          if [[ $GITHUB_REF_TYPE == tag ]]; then version=${GITHUB_REF_NAME#v}; fi
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "number=$version" >> "$GITHUB_OUTPUT"
+  mac:
+    needs: version
+    env:
+      BUILD_VERSION: ${{ needs.version.outputs.number }}
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install --frozen && deno task build
+        working-directory: web
+      - run: packaging/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-installer
+          path: PetsKTV-macOS-arm64.pkg
+  windows:
+    needs: version
+    runs-on: windows-latest
+    env:
+      BUILD_VERSION: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno install --frozen && deno task build
+        working-directory: web
+      - name: Stage Windows tools and compile installer
+        shell: pwsh
+        run: |
+          $build = New-Item -ItemType Directory "$env:RUNNER_TEMP/petsktv"
+          $assets = @{
+            'uv.zip' = 'astral-sh/uv/releases/download/0.13.17/uv-x86_64-pc-windows-msvc.zip'
+            'python-windows.tar.gz' = 'astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz'
+            'llama-cpu.zip' = 'ggml-org/llama.cpp/releases/download/b13373/llama-b13373-bin-win-cpu-x64.zip'
+            'ffmpeg.zip' = 'BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip'
+          }
+          $deno = (Get-Command deno.exe).Source
+          Compress-Archive -Path $deno -DestinationPath "$build/deno.zip"
+          foreach ($asset in $assets.GetEnumerator()) {
+            curl.exe --fail --location --silent --show-error --retry 3 "https://github.com/$($asset.Value)" -o "$build/$($asset.Key)"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Expand-Archive "$build/uv.zip" "$build/uv"
+          Copy-Item (Get-ChildItem "$build/uv" -Recurse -Filter uv.exe).FullName "$build/uv.exe"
+          python packaging/windows/stage.py "$build"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe" "/DAppPath=$build/release/payload/app" "/DBuildVersion=$env:BUILD_VERSION" "/DReleaseRepo=$env:GITHUB_REPOSITORY" "/O$env:GITHUB_WORKSPACE" packaging/windows/PetsKTV.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: PetsKTV-Setup.exe
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installers/PetsKTV-Setup.exe installers/PetsKTV-macOS-arm64.pkg \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "PetsKTV $GITHUB_REF_NAME" --notes-file /dev/null
