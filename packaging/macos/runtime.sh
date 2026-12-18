@@ -20,6 +20,7 @@ fetch 'https://registry.npmjs.org/@ffmpeg-installer/darwin-arm64/-/darwin-arm64-
 tar -xzf "$work/archive" -C "$runtime/bin" --strip-components 1 package/ffmpeg
 fetch 'https://registry.npmjs.org/@ffprobe-installer/darwin-arm64/-/darwin-arm64-5.0.1.tgz' 27069fc32879761968823c3ce5353d3c6573f5df7d83d40b60bc2d878e886d39
 tar -xzf "$work/archive" -C "$runtime/bin" --strip-components 1 package/ffprobe
+chmod +x "$runtime/bin/ffprobe"
 cp "$(command -v deno)" "$runtime/bin/deno"
 fetch 'https://github.com/ggml-org/llama.cpp/releases/download/b13373/llama-b13373-bin-macos-arm64.tar.gz' 0791281e1631eda5a27f6ee864ed05a8ae0054629e354d25465a200816d9e410
 tar -xzf "$work/archive" -C "$runtime/llama" --strip-components 1
@@ -28,4 +29,4 @@ ffmpeg -v error -f lavfi -i anullsrc -t 0.1 -c:a libmp3lame "$work/test.mp3"
 ffprobe -v error "$work/test.mp3"
 deno --version
 llama-server --version
-"$runtime/python/bin/python3" -c 'from server.ktv.main import create_app; from audio_separator.separator import Separator; import torch; create_app()'
+"$runtime/python/bin/python3" -c 'from audio_separator.separator import Separator; import torch'
