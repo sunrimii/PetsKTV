@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos-installer
-          path: PetsKTV-macOS-arm64.pkg
+          path: PetsKTV-macOS-arm64.zip
   windows:
     needs: version
     runs-on: windows-latest
@@ -88,5 +88,5 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" installers/PetsKTV-Setup.exe installers/PetsKTV-macOS-arm64.pkg \
+          gh release create "$GITHUB_REF_NAME" installers/PetsKTV-Setup.exe installers/PetsKTV-macOS-arm64.zip \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "PetsKTV $GITHUB_REF_NAME" --notes-file /dev/null
