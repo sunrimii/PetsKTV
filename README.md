@@ -9,9 +9,9 @@
 | 系統 | 安裝包 | 如何啟動 |
 | --- | --- | --- |
 | Windows x64 | [PetsKTV-Setup.exe](https://github.com/sunrimii/PetsKTV/releases/latest/download/PetsKTV-Setup.exe) | 安裝後從開始功能表開啟 PetsKTV。 |
-| macOS Apple Silicon | [PetsKTV-macOS-arm64.zip](https://github.com/sunrimii/PetsKTV/releases/latest/download/PetsKTV-macOS-arm64.zip) | 先安裝 [Homebrew](https://brew.sh/)，解壓縮後將 **PetsKTV.app** 拖到「應用程式」，雙擊開啟。不需要 Terminal 視窗。 |
+| macOS Apple Silicon | [PetsKTV-macOS-arm64.pkg](https://github.com/sunrimii/PetsKTV/releases/latest/download/PetsKTV-macOS-arm64.pkg) | 先安裝 [Homebrew](https://brew.sh/)，執行安裝包，再從「應用程式」開啟 **PetsKTV**。不需要 Terminal 視窗。 |
 
-播放器啟動後會自動開啟瀏覽器。Windows 安裝時、Mac 首次啟動時需要連網下載元件。Mac App 未經 Apple 公證，不支援 Intel Mac。
+播放器啟動後會自動開啟瀏覽器。Windows 安裝時、Mac 首次啟動時需要連網下載元件。Mac 安裝包未經 Apple 公證，不支援 Intel Mac。
 
 ## 第一次唱歌
 
