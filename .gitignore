@@ -1,0 +1,16 @@
+.venv/
+.tools/
+.task/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.env
+.env.*
+!.env.example
+
+
+/data/
+/data-dev/
+/web/node_modules/
+/web/dist/

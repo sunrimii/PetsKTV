@@ -1,0 +1,17 @@
+**
+!scripts/download_models.py
+!pyproject.toml
+!uv.lock
+!server/
+!server/**/*.py
+!web/
+!web/deno.lock
+!web/package.json
+!web/index.html
+!web/tsconfig.json
+!web/vite.config.mjs
+!web/public/**
+!web/src/**
+web/node_modules
+web/dist
+**/__pycache__

@@ -1,0 +1,60 @@
+version: '3'
+
+vars:
+  DEV: docker compose -f compose.dev.yaml
+  PROD: docker compose -f compose.yaml --profile "*"
+
+tasks:
+  build-dev:
+    internal: true
+    sources:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - scripts/download_models.py
+      - web/package.json
+      - web/deno.lock
+    cmds:
+      - '{{.DEV}} build'
+
+  dev:
+    desc: 啟動 GPU 開發環境（http://127.0.0.1:5173）
+    cmds:
+      - task: build-dev
+      - '{{.DEV}} up -d'
+
+  dev:down:
+    desc: 停止開發版
+    cmds:
+      - '{{.DEV}} down'
+
+  dev:logs:
+    desc: 查看開發版日誌
+    cmds:
+      - '{{.DEV}} logs -f --tail 100'
+
+  gpu:
+    desc: 啟動 GPU 正式版
+    cmds:
+      - '{{.PROD}} build gpu'
+      - '{{.PROD}} stop cpu'
+      - '{{.PROD}} up -d gpu'
+
+  cpu:
+    desc: 啟動 CPU 正式版
+    cmds:
+      - '{{.PROD}} build cpu'
+      - '{{.PROD}} stop gpu'
+      - '{{.PROD}} up -d cpu'
+
+  down:
+    desc: 停止正式版
+    cmds:
+      - '{{.PROD}} down'
+
+  logs:
+    desc: 查看正式版日誌
+    cmds:
+      - '{{.PROD}} logs -f --tail 100'
+

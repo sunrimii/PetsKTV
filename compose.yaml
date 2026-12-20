@@ -1,0 +1,21 @@
+x-player: &player
+  platform: linux/amd64
+  init: true
+  ports:
+    - "127.0.0.1:8765:8765"
+  volumes:
+    - ./data:/app/data
+
+services:
+  cpu:
+    <<: *player
+    profiles: [cpu]
+    build: .
+  gpu:
+    <<: *player
+    profiles: [gpu]
+    build:
+      context: .
+      args:
+        DEVICE: cuda
+    gpus: all

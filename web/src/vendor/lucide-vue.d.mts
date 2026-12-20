@@ -1,0 +1,31 @@
+import type { FunctionalComponent, SVGAttributes } from 'vue';
+
+type IconProps = SVGAttributes & { size?: number | string; strokeWidth?: number | string };
+type Icon = FunctionalComponent<IconProps>;
+
+export const BunnyMark: Icon;
+export const ChevronUp: Icon;
+export const Ellipsis: Icon;
+export const Focus: Icon;
+export const GripVertical: Icon;
+export const Maximize: Icon;
+export const Mic: Icon;
+export const Minimize: Icon;
+export const Music2: Icon;
+export const MusicPitch: Icon;
+export const Pause: Icon;
+export const Pencil: Icon;
+export const Play: Icon;
+export const MusicPlus: Icon;
+export const Save: Icon;
+export const ScrollText: Icon;
+export const Search: Icon;
+export const SkipBack: Icon;
+export const SkipForward: Icon;
+export const Speech: Icon;
+export const Captions: Icon;
+export const Settings: Icon;
+export const Trash2: Icon;
+export const Volume2: Icon;
+export const VolumeX: Icon;
+export const X: Icon;

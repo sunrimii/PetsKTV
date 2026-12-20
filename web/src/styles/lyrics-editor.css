@@ -1,0 +1,178 @@
+.watch-inner.watch-editing {
+  --preview-height: clamp(10rem, 39dvh, 30rem);
+  height: auto;
+  min-height: 100%;
+  grid-template-rows: auto auto;
+  align-content: start;
+  row-gap: .65rem;
+}
+.watch-editing > .watch-main { height: auto; grid-template-rows: auto auto; align-content: start; }
+.watch-editing .stage { height: var(--preview-height); }
+.watch-editing > .watch-queue { max-height: var(--preview-height); }
+.watch-editing > .lyrics-editor { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
+
+.lyrics-editor {
+  align-self: start;
+  min-height: 0;
+  border: 1px solid #43352b;
+  border-radius: .7rem;
+  background: #211b17;
+}
+.editor-toolbar, .editor-controls, .editor-transport {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem .6rem;
+}
+.editor-toolbar {
+  justify-content: space-between;
+  padding: .75rem .85rem;
+}
+.lyrics-editor .button { min-height: 2rem; padding: .35rem .6rem; border: 0; font-size: .76rem; }
+.editor-transport { gap: .25rem; }
+.editor-transport .button { width: 2rem; padding: 0; }
+.editor-transport :is(.editor-fit, .editor-follow) { width: auto; padding-inline: .6rem; }
+.editor-fit { margin-inline-start: .4rem; }
+.editor-current-time { min-width: 8ch; margin-inline-end: .45rem; color: var(--accent); font: .82rem ui-monospace, monospace; }
+.editor-step { touch-action: none; user-select: none; }
+.editor-notice { font-size: .77rem; color: var(--muted); }
+.editor-notice.page-error { color: #ffaba0; }
+.editor-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  --ruler-height: 3rem;
+  --lane-height: 3.25rem;
+  --overview-height: 1.3rem;
+}
+.editor-lane-labels {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: var(--ruler-height) repeat(2, var(--lane-height)) var(--overview-height);
+  color: var(--muted);
+  font-size: .72rem;
+  background: #29211c;
+  border-radius: 0 0 0 .65rem;
+}
+.editor-lane-labels span { display: grid; place-items: center; padding: 0 .45rem; border-block-start: 1px solid #43352b; }
+.editor-scroll { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; background: #161311; }
+.editor-scroll::-webkit-scrollbar { display: none; }
+.editor-canvas {
+  position: relative;
+  min-width: 100%;
+  overflow: clip;
+  background-image: repeating-linear-gradient(90deg, #fff2 0 1px, transparent 1px var(--second-width)),
+    repeating-linear-gradient(90deg, #fff1 0 1px, transparent 1px var(--tick-width));
+}
+.editor-ruler, .editor-lane { position: relative; cursor: crosshair; user-select: none; touch-action: none; }
+.editor-ruler { height: var(--ruler-height); background: #352922; }
+.editor-waveform { position: absolute; left: 0; bottom: .25rem; height: 1.45rem; pointer-events: none; }
+.editor-range { position: absolute; inset-block: 0; background: #735326; pointer-events: none; }
+.editor-box {
+  position: absolute; z-index: 3; pointer-events: none;
+  border: 1px solid var(--accent); background: #ffbb5533;
+}
+.editor-overview {
+  position: relative;
+  height: var(--overview-height);
+  background: #1c1714;
+  border-radius: 0 0 .65rem 0;
+  touch-action: none;
+  user-select: none;
+}
+.editor-overview-window {
+  position: absolute;
+  inset-block: 3px;
+  border: 1px solid #826a53;
+  border-radius: .25rem;
+  background: #544337;
+  cursor: grab;
+}
+.editor-overview-window:active { cursor: grabbing; }
+.editor-overview-window span {
+  position: absolute;
+  inset-block: 0;
+  width: 12px;
+  cursor: ew-resize;
+  background: #9b7d60;
+  border-radius: .16rem;
+}
+.editor-overview-window [data-edge="start"] { left: 0; }
+.editor-overview-window [data-edge="end"] { right: 0; }
+.editor-ruler .editor-tick {
+  position: absolute;
+  inset-block-start: .35rem;
+  padding-left: .3rem;
+  pointer-events: none;
+  color: var(--muted);
+  font-size: .71rem;
+  font-variant-numeric: tabular-nums;
+}
+.editor-lane { height: var(--lane-height); border-block-start: 1px solid #43352b; }
+.editor-clip {
+  position: absolute;
+  inset-block: .38rem;
+  min-width: 1px;
+  padding: 0;
+  border: 1px solid #76674d;
+  border-radius: .25rem;
+  background: #51442f;
+  color: #fff9eb;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  font-size: .75rem;
+}
+.editor-clip span {
+  display: block;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.editor-word-text {
+  position: absolute;
+  z-index: 3;
+  inset-block: .38rem;
+  min-width: 3.5rem;
+  padding: 0 .35rem;
+  border: 1px solid var(--accent);
+  border-radius: .25rem;
+  background: #211b17;
+  color: var(--paper);
+  font: inherit;
+  font-size: .75rem;
+}
+.editor-clip i { position: absolute; inset-block: 0; width: min(28%, 7px); cursor: ew-resize; }
+.editor-clip.editor-grouped i { display: none; }
+.editor-clip i[data-edge="start"] { inset-inline-start: 0; border-inline-start: 2px solid #ddbf8c70; }
+.editor-clip i[data-edge="end"] { inset-inline-end: 0; border-inline-end: 2px solid #ddbf8c70; }
+.editor-lane:nth-child(3) .editor-clip { background: #384c49; border-color: #61827b; }
+.editor-lane .editor-clip.editor-edited { border-color: #eac489; }
+.editor-lane .editor-clip.editor-selected {
+  z-index: 1;
+  background: #895526;
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+}
+.editor-playhead { position: absolute; z-index: 2; left: 0; inset-block: 0; width: 1px; background: #ffe2ae; pointer-events: none; }
+.editor-playhead::before {
+  content: ""; position: absolute; top: 0; left: -3px; width: 7px; height: 6px;
+  background: #ffe2ae; clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+}
+
+@media (max-width: 43rem) {
+  .watch-inner.watch-editing {
+    --preview-height: clamp(10rem, 48vw, 25rem);
+    grid-template-columns: minmax(0, 1fr) minmax(5.5rem, 34%);
+    column-gap: .6rem;
+  }
+  .watch-editing .queue-song { grid-template-columns: 1rem minmax(0, 1fr); gap: .25rem; }
+  .watch-editing .queue-song img { display: none; }
+  .watch-editing .queue-grip { width: 1.25rem; }
+}
+@media (max-height: 38rem) {
+  .watch-inner.watch-editing { --preview-height: clamp(8rem, 26dvh, 12rem); }
+  .editor-timeline { --ruler-height: 2.8rem; --lane-height: 2.6rem; }
+  .editor-toolbar { padding-block: .4rem; }
+}

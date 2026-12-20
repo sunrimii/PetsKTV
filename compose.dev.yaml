@@ -1,0 +1,43 @@
+name: ktv-dev
+
+services:
+  backend:
+    platform: linux/amd64
+    init: true
+    build:
+      context: .
+      target: backend
+      args:
+        DEVICE: cuda
+    gpus: all
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/job-logs?before=0', timeout=3)"]
+      interval: 15s
+      start_period: 90s
+      start_interval: 2s
+      timeout: 5s
+    volumes:
+      - ./server:/app/project/server:ro
+      - ./data-dev:/app/data
+    entrypoint: ["python", "-m", "uvicorn"]
+    command: ["server.ktv.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8765", "--reload", "--reload-dir", "/app/project/server", "--timeout-graceful-shutdown", "5"]
+
+  frontend:
+    init: true
+    build:
+      context: .
+      target: web-deps
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5173:5173"
+    environment:
+      KTV_BACKEND: http://backend:8765
+    volumes:
+      - ./web/src:/app/project/web/src:ro
+      - ./web/public:/app/project/web/public:ro
+      - ./web/index.html:/app/project/web/index.html:ro
+      - ./web/vite.config.mjs:/app/project/web/vite.config.mjs:ro
+      - ./web/tsconfig.json:/app/project/web/tsconfig.json:ro
+    entrypoint: ["deno", "task", "dev", "--host", "0.0.0.0"]

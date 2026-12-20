@@ -1,0 +1,29 @@
+{
+  "name": "PetsKTV",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "target": "workspace",
+    "args": { "DEVICE": "cuda" }
+  },
+  "runArgs": ["--gpus", "all"],
+  "remoteUser": "developer",
+  "userEnvProbe": "none",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/app/project,type=bind",
+  "workspaceFolder": "/app/project",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "ms-python.debugpy",
+        "Vue.volar"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/app/.venv/bin/python",
+        "js/ts.tsdk.path": "/app/node_modules/typescript/lib",
+        "js/ts.tsdk.promptToUseWorkspaceVersion": true
+      }
+    }
+  }
+}
